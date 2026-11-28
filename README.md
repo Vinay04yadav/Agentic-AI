@@ -45,6 +45,7 @@ usage, tool calling, and retrieval-augmented generation (RAG).
 | [`09_Langgraph/`](09_Langgraph/) | Introductory LangGraph examples for graph state and LLM-backed nodes. |
 | [`09_Langgraph/01_chat.py`](09_Langgraph/01_chat.py) | Builds a simple graph with a shared message state, two nodes, and start/end edges. |
 | [`09_Langgraph/02_llm_chatbot.py`](09_Langgraph/02_llm_chatbot.py) | Builds a one-node LangGraph chatbot that sends system and user messages to a Groq-hosted LLM. |
+| [`09_Langgraph/03_conditionalNode.py`](09_Langgraph/03_conditionalNode.py) | Uses Groq to draft and evaluate an answer, then conditionally returns it or asks Gemini for a replacement. |
 | [`requirements.txt`](requirements.txt) | Pinned Python dependencies for the tokenization, embeddings, API, agents, RAG, queue, and LangGraph examples. |
 
 The embedding demo generates `embeddings.npy`, `embeddings_demo.db`, and (when
@@ -58,14 +59,16 @@ in the repository root with the key or keys needed for the scripts:
 
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key
+GOOGLE_API_KEY=your_google_ai_api_key
 GROQ_API_KEY=your_groq_api_key
 OPENAI_API_KEY=your_openai_api_key
 ```
 
 The Gemini scripts use `GEMINI_API_KEY`; `05_personaBased.py`, the
-`05_weatherAgent` scripts, and `09_Langgraph/02_llm_chatbot.py` use
-`GROQ_API_KEY`; `03_OpenAI_API/main.py` uses `OPENAI_API_KEY`. The `.env` file is
-ignored by Git and should never be committed.
+`05_weatherAgent` scripts, and LangGraph examples use `GROQ_API_KEY`;
+`03_OpenAI_API/main.py` uses `OPENAI_API_KEY`. The conditional LangGraph example
+also uses `GOOGLE_API_KEY` for its Gemini fallback. The `.env` file is ignored
+by Git and should never be committed.
 
 Run an API example from the repository root:
 
@@ -79,6 +82,7 @@ python 05_weatherAgent/agent.py
 python 05_weatherAgent/agent_json_steps.py
 python 08_Image/main.py
 python 09_Langgraph/02_llm_chatbot.py
+python 09_Langgraph/03_conditionalNode.py
 ```
 
 ## Getting started
