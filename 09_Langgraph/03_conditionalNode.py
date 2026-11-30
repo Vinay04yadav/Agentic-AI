@@ -161,3 +161,14 @@ result = graph.invoke(
         "final_output": None,
     }
 )
+
+
+# one of the issues right now here is that if we run the program once, it stores the state and updates it but if we rerun it, the state is gone, the history is gone. for example if one time I tell it that my name is vinay and I want it to remember it. but the moment I stop the program and re-run it asking "what is my name", the LLM doesn't know because it again starts from the fresh state. To fix this we use checkpointing (using langgraph)
+
+# checkpoints: The state of thread at a particular point in time is called a checkpoint. Checkpoint is a snapshot of graph state saved at each super-step and is represented by StateSnapshot object with the following properties:
+# 1. config -> config associated with this checkpoint
+# 2. metadata -> Metadata associated with this checkpoint.
+# 3. values -> Values of the node names to execute next in the graph.
+# 4. tasks -> A tuple of Prege1Task objects that contain information about next tasks to be executed. If the step was previously attempted, it will include error information. If graph was interrupted dynamically from within a node, tasks will contain additional data associated with interrupts.
+
+# NOTE: for checkpointing we use mongoDB.
