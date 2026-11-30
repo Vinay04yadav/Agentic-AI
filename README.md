@@ -46,7 +46,10 @@ usage, tool calling, and retrieval-augmented generation (RAG).
 | [`09_Langgraph/01_chat.py`](09_Langgraph/01_chat.py) | Builds a simple graph with a shared message state, two nodes, and start/end edges. |
 | [`09_Langgraph/02_llm_chatbot.py`](09_Langgraph/02_llm_chatbot.py) | Builds a one-node LangGraph chatbot that sends system and user messages to a Groq-hosted LLM. |
 | [`09_Langgraph/03_conditionalNode.py`](09_Langgraph/03_conditionalNode.py) | Uses Groq to draft and evaluate an answer, then conditionally returns it or asks Gemini for a replacement. |
-| [`requirements.txt`](requirements.txt) | Pinned Python dependencies for the tokenization, embeddings, API, agents, RAG, queue, and LangGraph examples. |
+| [`10_memory_agent/`](10_memory_agent/) | Mem0 memory-agent example using Groq, local Hugging Face embeddings, and Qdrant. |
+| [`10_memory_agent/01_memory.py`](10_memory_agent/01_memory.py) | Runs an interactive Groq chat, retrieves user-scoped memories from Mem0, and stores each user message directly in Qdrant. |
+| [`10_memory_agent/docker-compose.yml`](10_memory_agent/docker-compose.yml) | Starts the local Qdrant vector database used by the Mem0 example. |
+| [`requirements.txt`](requirements.txt) | Pinned dependencies for the tokenization, embeddings, API, agents, RAG, queue, LangGraph, and Mem0 examples. |
 
 The embedding demo generates `embeddings.npy`, `embeddings_demo.db`, and (when
 FAISS is installed) `embeddings.faiss` in the current directory. These generated
@@ -65,7 +68,8 @@ OPENAI_API_KEY=your_openai_api_key
 ```
 
 The Gemini scripts use `GEMINI_API_KEY`; `05_personaBased.py`, the
-`05_weatherAgent` scripts, and LangGraph examples use `GROQ_API_KEY`;
+`05_weatherAgent` scripts, LangGraph examples, and `10_memory_agent` use
+`GROQ_API_KEY`;
 `03_OpenAI_API/main.py` uses `OPENAI_API_KEY`. The conditional LangGraph example
 also uses `GOOGLE_API_KEY` for its Gemini fallback. The `.env` file is ignored
 by Git and should never be committed.
@@ -83,6 +87,7 @@ python 05_weatherAgent/agent_json_steps.py
 python 08_Image/main.py
 python 09_Langgraph/02_llm_chatbot.py
 python 09_Langgraph/03_conditionalNode.py
+python 10_memory_agent/01_memory.py
 ```
 
 ## Getting started
@@ -167,3 +172,28 @@ python -m queues.main
 
 Open `http://127.0.0.1:8000/docs` to submit a query to `POST /chat`. The endpoint
 returns a job ID; use `GET /job-status` with that ID to check for the result.
+
+## Mem0 memory agent
+
+The Mem0 example uses Groq for chat, the local
+`sentence-transformers/all-MiniLM-L6-v2` model for 384-dimensional embeddings,
+and Qdrant to store user messages. It retrieves matching messages for the
+current user and includes them as context for Groq. Mem0's LLM-based extraction
+is disabled for writes, so the exact user message is stored without a second
+Groq extraction request.
+
+Start Qdrant from the repository root:
+
+```bash
+docker compose -f 10_memory_agent/docker-compose.yml up -d
+```
+
+Then run the interactive memory agent:
+
+```bash
+python 10_memory_agent/01_memory.py
+```
+
+The first run downloads the local embedding model. This example uses the
+`mem0_all_minilm_l6_v2` Qdrant collection to match its 384-dimensional vectors
+and requires `GROQ_API_KEY` in the root `.env` file.
