@@ -48,6 +48,7 @@ usage, tool calling, and retrieval-augmented generation (RAG).
 | [`09_Langgraph/03_conditionalNode.py`](09_Langgraph/03_conditionalNode.py) | Uses Groq to draft and evaluate an answer, then conditionally returns it or asks Gemini for a replacement. |
 | [`10_memory_agent/`](10_memory_agent/) | Mem0 memory-agent example using Groq, local Hugging Face embeddings, and Qdrant. |
 | [`10_memory_agent/01_memory.py`](10_memory_agent/01_memory.py) | Runs an interactive Groq chat, retrieves user-scoped memories from Mem0, and stores each user message directly in Qdrant. |
+| [`10_memory_agent/02_graph_memory.py`](10_memory_agent/02_graph_memory.py) | Extracts facts with Mem0 and stores them in Qdrant; documents the Neo4j Aura integration limitation and options for graph writes. |
 | [`10_memory_agent/docker-compose.yml`](10_memory_agent/docker-compose.yml) | Starts the local Qdrant vector database used by the Mem0 example. |
 | [`requirements.txt`](requirements.txt) | Pinned dependencies for the tokenization, embeddings, API, agents, RAG, queue, LangGraph, and Mem0 examples. |
 
@@ -65,6 +66,9 @@ GEMINI_API_KEY=your_gemini_api_key
 GOOGLE_API_KEY=your_google_ai_api_key
 GROQ_API_KEY=your_groq_api_key
 OPENAI_API_KEY=your_openai_api_key
+NEO_CONNECTION_URI=your_neo4j_connection_uri
+NEO_USERNAME=your_neo4j_username
+NEO_PASSWORD=your_neo4j_password
 ```
 
 The Gemini scripts use `GEMINI_API_KEY`; `05_personaBased.py`, the
@@ -88,6 +92,7 @@ python 08_Image/main.py
 python 09_Langgraph/02_llm_chatbot.py
 python 09_Langgraph/03_conditionalNode.py
 python 10_memory_agent/01_memory.py
+python 10_memory_agent/02_graph_memory.py
 ```
 
 ## Getting started
@@ -175,12 +180,25 @@ returns a job ID; use `GET /job-status` with that ID to check for the result.
 
 ## Mem0 memory agent
 
-The Mem0 example uses Groq for chat, the local
+The `01_memory.py` example uses Groq for chat, the local
 `sentence-transformers/all-MiniLM-L6-v2` model for 384-dimensional embeddings,
 and Qdrant to store user messages. It retrieves matching messages for the
 current user and includes them as context for Groq. Mem0's LLM-based extraction
 is disabled for writes, so the exact user message is stored without a second
 Groq extraction request.
+
+The `02_graph_memory.py` example enables Mem0 extraction, so facts from a user
+message are stored in Qdrant in extracted form. However, this repository pins
+`mem0ai==2.2.1`, and the Mem0 OSS SDK removed its external `graph_store`
+integration in version 2.0.0. As a result, the Neo4j Aura settings in this
+example do not write those facts to Neo4j; enabling extraction alone does not
+create Aura nodes or relationships.
+
+To use Mem0's former Neo4j integration, use a compatible Mem0 OSS release
+before 2.0.0 and set `enable_graph=True` in its configuration. Alternatively,
+keep the current Mem0 version and explicitly write extracted entities and
+relationships to Neo4j with the Neo4j driver. Existing Qdrant facts are not
+automatically migrated into Neo4j.
 
 Start Qdrant from the repository root:
 
