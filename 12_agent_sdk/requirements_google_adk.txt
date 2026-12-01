@@ -1,0 +1,4 @@
+# Use a separate virtual environment: Google ADK requires google-genai<3,
+# which conflicts with the root requirements' langchain-google-genai version.
+google-adk==2.15.1
+python-dotenv==1.2.4

@@ -1,6 +1,7 @@
 # Python virtual environments
 venv/
 .venv/
+12_agent_sdk/insidevenv/
 
 # Python bytecode and caches
 __pycache__/
