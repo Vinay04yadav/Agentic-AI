@@ -50,7 +50,14 @@ usage, tool calling, and retrieval-augmented generation (RAG).
 | [`10_memory_agent/01_memory.py`](10_memory_agent/01_memory.py) | Runs an interactive Groq chat, retrieves user-scoped memories from Mem0, and stores each user message directly in Qdrant. |
 | [`10_memory_agent/02_graph_memory.py`](10_memory_agent/02_graph_memory.py) | Extracts facts with Mem0 and stores them in Qdrant; documents the Neo4j Aura integration limitation and options for graph writes. |
 | [`10_memory_agent/docker-compose.yml`](10_memory_agent/docker-compose.yml) | Starts the local Qdrant vector database used by the Mem0 example. |
-| [`requirements.txt`](requirements.txt) | Pinned dependencies for the tokenization, embeddings, API, agents, RAG, queue, LangGraph, and Mem0 examples. |
+| [`11_VoiceAgent/`](11_VoiceAgent/) | A basic voice-agent example with speech recognition, Groq responses, and local text-to-speech. |
+| [`11_VoiceAgent/main.py`](11_VoiceAgent/main.py) | Records a microphone query, transcribes it, asks Groq for a response, and reads the response aloud with `pyttsx3`. |
+| [`12_agent_sdk/`](12_agent_sdk/) | Minimal agent examples using the OpenAI Agents SDK with OpenAI or Groq, and Google ADK with Gemini. |
+| [`12_agent_sdk/01_helloWorldAgent.py`](12_agent_sdk/01_helloWorldAgent.py) | Creates a small OpenAI Agents SDK agent with a history-fact tool. |
+| [`12_agent_sdk/02_helloWorldAgent_groq.py`](12_agent_sdk/02_helloWorldAgent_groq.py) | Uses the OpenAI Agents SDK with Groq's OpenAI-compatible chat-completions API and a history-fact tool. |
+| [`12_agent_sdk/03_helloWorldAgent_gemini.py`](12_agent_sdk/03_helloWorldAgent_gemini.py) | Creates the same simple tool-using agent with Google ADK and Gemini. |
+| [`12_agent_sdk/requirements_google_adk.txt`](12_agent_sdk/requirements_google_adk.txt) | Google ADK dependencies for a separate virtual environment, avoiding its `google-genai` version conflict with the root LangChain dependencies. |
+| [`requirements.txt`](requirements.txt) | Pinned dependencies for the tokenization, embeddings, API, voice, agent SDK, RAG, queue, LangGraph, and Mem0 examples. |
 
 The embedding demo generates `embeddings.npy`, `embeddings_demo.db`, and (when
 FAISS is installed) `embeddings.faiss` in the current directory. These generated
@@ -71,12 +78,13 @@ NEO_USERNAME=your_neo4j_username
 NEO_PASSWORD=your_neo4j_password
 ```
 
-The Gemini scripts use `GEMINI_API_KEY`; `05_personaBased.py`, the
-`05_weatherAgent` scripts, LangGraph examples, and `10_memory_agent` use
-`GROQ_API_KEY`;
-`03_OpenAI_API/main.py` uses `OPENAI_API_KEY`. The conditional LangGraph example
-also uses `GOOGLE_API_KEY` for its Gemini fallback. The `.env` file is ignored
-by Git and should never be committed.
+The Gemini scripts use `GEMINI_API_KEY`; the voice agent, `05_personaBased.py`,
+the `05_weatherAgent` scripts, LangGraph examples, `10_memory_agent`, and
+`12_agent_sdk/02_helloWorldAgent_groq.py` use `GROQ_API_KEY`.
+`03_OpenAI_API/main.py` and `12_agent_sdk/01_helloWorldAgent.py` use
+`OPENAI_API_KEY`. The conditional LangGraph example and
+`12_agent_sdk/03_helloWorldAgent_gemini.py` use `GOOGLE_API_KEY`. The `.env`
+file is ignored by Git and should never be committed.
 
 Run an API example from the repository root:
 
@@ -93,6 +101,21 @@ python 09_Langgraph/02_llm_chatbot.py
 python 09_Langgraph/03_conditionalNode.py
 python 10_memory_agent/01_memory.py
 python 10_memory_agent/02_graph_memory.py
+python 11_VoiceAgent/main.py
+python 12_agent_sdk/01_helloWorldAgent.py
+python 12_agent_sdk/02_helloWorldAgent_groq.py
+```
+
+The Google ADK example uses a separate environment because its `google-genai`
+dependency conflicts with the version required by the root LangChain Google
+integration. From the repository root, create and activate that environment,
+install its dependencies, and run the Gemini agent:
+
+```bash
+python3 -m venv 12_agent_sdk/insidevenv
+source 12_agent_sdk/insidevenv/bin/activate
+python -m pip install -r 12_agent_sdk/requirements_google_adk.txt
+python 12_agent_sdk/03_helloWorldAgent_gemini.py
 ```
 
 ## Getting started
